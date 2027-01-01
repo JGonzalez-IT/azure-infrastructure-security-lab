@@ -1,0 +1,17 @@
+digraph AzureLab {
+  graph [rankdir=TB, bgcolor="#ffffff", pad="0.28", nodesep="0.40", ranksep="0.38", fontname="DejaVu Sans", fontsize=21, labelloc=t, label="Azure Infrastructure Security Lab\n", splines=polyline];
+  node [shape=box, style="rounded,filled", fillcolor="#f1f5f9", color="#9caec4", fontcolor="#172d48", fontname="DejaVu Sans", fontsize=12, margin="0.22,0.14", penwidth=1.5];
+  edge [fontname="DejaVu Sans", fontsize=10, fontcolor="#344b66", color="#6687a8", arrowsize=0.8, penwidth=1.6];
+  client [label="Local workstation\nAuthorized public IP • SSH key\nBrowser: localhost:8080", fillcolor="#f5f5f5"];
+  subgraph cluster_rg {
+    label=""; style="rounded"; color="#82a8d5"; penwidth=1.5; margin=20;
+    mgmt [label=<<FONT POINT-SIZE="11" COLOR="#205a93">Azure • rg-cloud-engineering-lab • East US</FONT><BR/><BR/><B>vnet-management • 10.0.0.0/16</B><BR/>snet-management • 10.0.1.0/24<BR/>nsg-management: allow SSH from authorized IP only<BR/><BR/><B>vm-management • 10.0.1.4</B><BR/>Linux jump server • public IP>, fillcolor="#edf5ff",color="#488ac4"];
+    work [label=<<B>vnet-workloads • 10.1.0.0/16</B><BR/>snet-workloads • 10.1.1.0/24<BR/>nsg-workloads: allow TCP 22 / 80 from management subnet<BR/><BR/><B>vm-workload • 10.1.1.4</B><BR/>Linux • Python HTTP :80 • no public IP<BR/>System-assigned managed identity>, fillcolor="#edf5ff",color="#488ac4"];
+    store [label=<<B>Azure Blob Storage</B><BR/>application-data / config.json<BR/>Firewall: selected networks<BR/>Anonymous &amp; shared-key access disabled<BR/>Container RBAC: Storage Blob Data Reader>,fillcolor="#eef8f0",color="#51976e"];
+    logs [label=<<B>Azure Monitor / Log Analytics</B><BR/>law-cloud-engineering-lab<BR/>StorageBlobLogs • KQL<BR/>200 success / 401 unauthenticated / 403 denied>,fillcolor="#f4effa",color="#946bb8"];
+    mgmt -> work [label="VNet peering (system routes)\nPrivate SSH :22 or HTTP :80"];
+    work -> store [label="HTTPS :443 • storage service endpoint\nOAuth managed identity"];
+    store -> logs [label="Diagnostic settings\nRead / Write / Delete logs", color="#946bb8",fontcolor="#725290",style=dashed];
+  }
+  client -> mgmt [label="SSH :22 from authorized IP\nLocal port forwarding to workload HTTP"];
+}

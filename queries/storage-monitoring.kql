@@ -1,0 +1,26 @@
+// Query 1: Review storage access activity over the previous 24 hours.
+// Run this query on its own in the Log Analytics workspace.
+StorageBlobLogs
+| where TimeGenerated > ago(24h)
+| project TimeGenerated,
+          OperationName,
+          AuthenticationType,
+          StatusCode,
+          StatusText,
+          CallerIpAddress,
+          Uri
+| order by TimeGenerated desc
+
+// Query 2: Investigate unauthenticated and unauthorized storage requests.
+// Run this query separately from Query 1.
+StorageBlobLogs
+| where TimeGenerated > ago(24h)
+| where StatusCode in ("401", "403")
+| project TimeGenerated,
+          CallerIpAddress,
+          OperationName,
+          AuthenticationType,
+          StatusCode,
+          StatusText,
+          Uri
+| order by TimeGenerated desc
